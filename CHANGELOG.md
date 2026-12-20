@@ -4,7 +4,11 @@
 
 ### Changed
 
+- Depends on bonsai-libs 0.5.0, so uploads include the fields added since 0.4.0: gambitcore species and core genome metrics, ResFinder `ref_database`, STX hits and samtools read pairs
+
 ### Fixed
+
+- `bonsai upload --only` looks up the sample's internal id instead of using the external id from the manifest, which failed with "Sample with id ... not found"
 
 ## [2.0.0]
 
