@@ -12,7 +12,7 @@ from bonsai_libs.api_client.bonsai.models import (
     CreateUserInput,
     GroupResponse,
 )
-from bonsai_libs.api_client.core.exceptions import ClientError
+from bonsai_libs.api_client.core.exceptions import ClientError, NotFoundError
 
 from prp.bonsai.reportning import SimpleReporter
 from prp.pipeline.types import MinimalAnalysisRecord, ParsedSampleResults
@@ -73,6 +73,29 @@ class BonsaiUploadService:
                 f"bonsai-prp/{state.workflow_id}/{state.sample_external_id}/{step}"
             )
         return headers
+
+    def _resolve_existing_sample_id(
+        self, external_id: str, state: UploadState
+    ) -> str:
+        """Return the internal Bonsai id of an already uploaded sample.
+
+        The manifest carries the external id, which the API does not accept where
+        it expects an internal id. Falls back to the manifest id for manifests
+        that already hold the internal id.
+        """
+        if self.dry_run:
+            return state.sample_id or "dry-run-sample-id"
+        try:
+            sample = self.client.get_sample_by_external_id(
+                external_id, headers=self._headers_for("resolve_sample", state)
+            )
+        except NotFoundError:
+            LOG.warning(
+                "No sample with external id '%s' in Bonsai, using it as the internal id",
+                external_id,
+            )
+            return external_id
+        return sample["sample_id"]
 
     # ---- Public API ----
 
@@ -156,7 +179,7 @@ class BonsaiUploadService:
         the analysis results from those softwares and skip sample creation,
         reference genome, pipeline run, index and annotation-track steps. This
         overwrites just those results on an already-existing sample;
-        ``results.sample_id`` must be the sample's existing (internal) Bonsai id.
+        ``results.sample_id`` is the sample's external id, or its internal Bonsai id.
         Combine with ``force`` to overwrite results that already exist.
         """
         upload_steps = [
@@ -181,9 +204,9 @@ class BonsaiUploadService:
         )
 
         if only:
-            # Result-only mode: the sample already exists, so adopt its id directly
-            # instead of creating it, and skip every step except result upload.
-            state.sample_id = external_id
+            # Result-only mode: the sample already exists, so look up its internal
+            # id instead of creating it, and skip every step except result upload.
+            state.sample_id = self._resolve_existing_sample_id(external_id, state)
         else:
             # Phase 1: run fixed steps
             for step_name in upload_steps:

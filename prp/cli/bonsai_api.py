@@ -64,8 +64,8 @@ def bonsai_gr():
     help=(
         "Upload only the result(s) from the given software (e.g. 'chewbbaca') "
         "onto an already-existing sample, skipping sample creation and other "
-        "steps. Repeatable. The manifest's sample_id must be the existing "
-        "Bonsai sample id. Combine with --force to overwrite the existing result."
+        "steps. Repeatable. The manifest's sample_id must belong to an "
+        "existing Bonsai sample. Combine with --force to overwrite the existing result."
     ),
 )
 @click.argument(
