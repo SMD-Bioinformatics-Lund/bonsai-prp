@@ -4,6 +4,12 @@
 
 ### Changed
 
+### Fixed
+
+## [2.0.1]
+
+### Changed
+
 - Depends on bonsai-libs 0.5.0, so uploads include the fields added since 0.4.0: gambitcore species and core genome metrics, ResFinder `ref_database`, STX hits and samtools read pairs
 
 ### Fixed
