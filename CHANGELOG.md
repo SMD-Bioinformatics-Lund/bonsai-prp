@@ -4,6 +4,8 @@
 
 ### Changed
 
+- `AnalysisSoftware` and `AnalysisType` come from `bonsai_libs.parse.models.enums` instead of a copy in `prp.models.enums`, which was left behind when the per-software parsers moved to bonsai-libs and had since fallen behind it. The copy rejected any software the installed bonsai-libs can parse but the copy did not list, so a manifest naming it failed `PipelineArtifact` validation instead of being forwarded to Bonsai
+
 ### Fixed
 
 ## [2.0.1]

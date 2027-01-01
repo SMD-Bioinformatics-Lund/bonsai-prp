@@ -3,10 +3,10 @@
 from datetime import datetime
 from typing import Any, Literal, TypeAlias
 
+from bonsai_libs.parse.models.enums import AnalysisSoftware, AnalysisType
 from pydantic import BaseModel, Field, FilePath
 
 from prp.models.base import RWModel
-from prp.models.enums import AnalysisSoftware, AnalysisType
 from prp.models.manifest import URI
 
 SCHEMA_VERSION: int = 2
